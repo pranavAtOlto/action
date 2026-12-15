@@ -1,0 +1,34 @@
+name: Olto
+description: Upload a build to Olto so its demo environment can update to this commit.
+author: Olto
+branding: { icon: upload-cloud, color: purple }
+inputs:
+  path:
+    description: Folder with the built app (for example dist). Use this or image.
+    required: false
+  image:
+    description: Local Docker image to upload (for example myapp:sha). Use this or path.
+    required: false
+  api-url:
+    description: Olto API base URL.
+    required: false
+    default: https://api.olto.com
+  fail-on-error:
+    description: Fail the job if the upload fails. By default a failure is only a warning.
+    required: false
+    default: 'false'
+outputs:
+  upload-id:
+    description: The Olto upload id.
+    value: ${{ steps.upload.outputs.upload-id }}
+runs:
+  using: composite
+  steps:
+    - id: upload
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_IMAGE: ${{ inputs.image }}
+        API: ${{ inputs.api-url }}
+        FAIL: ${{ inputs.fail-on-error }}
+      run: "${{ github.action_path }}/upload.sh"
