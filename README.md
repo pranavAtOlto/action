@@ -18,4 +18,4 @@ jobs:
 
 - **No secrets.** The action proves which repo and commit it runs for with GitHub's OIDC token. Olto accepts it only for repos connected through the Olto GitHub App.
 - **Your pipeline does not fail** if Olto is down. Set `fail-on-error: 'true'` to change that.
-- Use `image: myapp:${{ github.sha }}` instead of `path` to upload a Docker image.
+- In a monorepo, set `app-path` to the app's folder (for example `apps/web`).
