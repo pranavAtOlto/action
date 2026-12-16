@@ -14,9 +14,11 @@ SIZE=$(stat -c %s "$ART")
 BODY=$(jq -nc --argjson size "$SIZE" --arg app "$APP_PATH" '{size: $size} + (if $app == "" then {} else {appPath: $app} end)')
 
 TOKEN=$(token) || fail "could not get an OIDC token."
-START=$(curl -fsS -X POST "$API/ci/v1/uploads" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d "$BODY") \
-  || fail "Olto refused the upload. Is this repo connected to Olto, with an environment for this app?"
-ID=$(jq -r .id <<<"$START"); URL=$(jq -r .uploadUrl <<<"$START")
+START=$(curl -sS -w '\n%{http_code}' -X POST "$API/ci/v1/uploads" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d "$BODY") \
+  || fail "could not reach $API."
+CODE=${START##*$'\n'}; START=${START%$'\n'*}
+[ "$CODE" = 201 ] || fail "Olto refused the upload ($CODE): $(jq -r '.error.message // .' <<<"$START" 2>/dev/null || echo "$START")"
+ID=$(jq -er '.data.id' <<<"$START") && URL=$(jq -er '.data.uploadUrl' <<<"$START") || fail "unexpected reply from Olto."
 
 curl -fsS --retry 3 -X PUT -T "$ART" "$URL" >/dev/null || fail "upload failed."
 TOKEN=$(token) || fail "could not get an OIDC token."
