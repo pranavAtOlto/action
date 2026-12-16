@@ -4,11 +4,12 @@ author: Olto
 branding: { icon: upload-cloud, color: purple }
 inputs:
   path:
-    description: Folder with the built app (for example dist). Use this or image.
+    description: Folder with the built app (for example dist).
+    required: true
+  app-path:
+    description: The app's folder in a monorepo (for example apps/web). Leave empty for the repo root.
     required: false
-  image:
-    description: Local Docker image to upload (for example myapp:sha). Use this or path.
-    required: false
+    default: ''
   api-url:
     description: Olto API base URL.
     required: false
@@ -28,7 +29,7 @@ runs:
       shell: bash
       env:
         INPUT_PATH: ${{ inputs.path }}
-        INPUT_IMAGE: ${{ inputs.image }}
+        APP_PATH: ${{ inputs.app-path }}
         API: ${{ inputs.api-url }}
         FAIL: ${{ inputs.fail-on-error }}
       run: "${{ github.action_path }}/upload.sh"
